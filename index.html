@@ -647,7 +647,7 @@ const nSelA=()=>SELA().filter(a=>S.artists[a.id]).length;
 const allSelA=()=>nSelA()===SELA().length;
 const noPlat=()=>!Object.values(S.plats).some(Boolean);
 function normND(){const all=allSelA();DATA.artists.forEach(a=>{if(!HASD[a.id])S.artists[a.id]=all?1:0})}  // 没数据的艺人只在「全部选中」时跟着显示
-function urlSync(){try{const u=new URL(location.href),sel=SELA().filter(a=>S.artists[a.id]).map(a=>a.id);if(allSelA())u.searchParams.delete('artist');else u.searchParams.set('artist',sel.length?sel.join(','):'none');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+function urlSync(){try{const u=new URL(location.href),sel=SELA().filter(a=>S.artists[a.id]).map(a=>a.id);if(allSelA())u.searchParams.delete('artist');else u.searchParams.set('artist',sel.length?sel.join(','):'none');const qs=u.searchParams.toString().replace(/%2C/gi,',');history.replaceState(null,'',u.pathname+(qs?'?'+qs:'')+u.hash)}catch(e){}}
 function urlInit(){try{const q=new URLSearchParams(location.search).get('artist');if(q===null){DATA.artists.forEach(a=>S.artists[a.id]=1);return}const ids=q==='none'?[]:q.split(',').filter(x=>AN[x]);SELA().forEach(a=>S.artists[a.id]=ids.includes(a.id)?1:0);normND()}catch(e){}}
 function vids(){return DATA.videos.filter(v=>okA(v.artist)&&okP(v.platform)&&inRange(v.date))}
 function folSeries(a,p){return DATA.followers.filter(f=>f.artist===a&&f.platform===p&&!(f.flag&&f.flag.indexOf('录入错误')>=0)).sort((x,y)=>x.date<y.date?-1:1)}
