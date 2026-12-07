@@ -483,6 +483,17 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
  .toast{max-width:90vw;text-align:center}
 }
 
+
+/* 爆款 + 数据完整度 */
+.chipd.hit{border-color:var(--orange);color:var(--orange);font-weight:700}
+.chipd.cmp.unk{border-style:dashed}
+.th.hit::after{content:'爆';position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--orange);color:#000;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3;line-height:1}
+.hitm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--orange);color:#000;font-size:11px;font-weight:800;vertical-align:middle}
+.dtop .grp{flex-wrap:wrap}
+.cmpstrip{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 16px;font-size:13px;color:var(--dim)}
+.rrow .mid .line{flex-wrap:wrap}
+.prow .sub .chipd.cmp{margin-left:auto}
+
 /* boot / 加载与错误状态 */
 #boot{position:fixed;inset:0;z-index:9999;background:var(--ink);color:var(--pap);display:flex;align-items:center;justify-content:center;transition:opacity .35s var(--ez)}
 #boot.gone{opacity:0;pointer-events:none}
@@ -657,6 +668,16 @@ const PAIRS=(function(){const m={};DATA.followers.concat(DATA.weekly,DATA.daily,
 function asofPair(a,p){let m='';[DATA.followers,DATA.weekly,DATA.daily].forEach(arr=>arr.forEach(r=>{if(r.artist===a&&r.platform===p&&r.date>m)m=r.date}));DATA.videos.forEach(v=>{if(v.artist===a&&v.platform===p&&v.snap&&v.snap>m)m=v.snap});return m}
 function lagDays(d){return Math.round(ADN-dn(d))}
 function selPairs(){return PAIRS.filter(x=>okA(x.a)&&okP(x.p))}
+// ---- 爆款标记 + 数据完整度（都是后端从数据库算好随 data.json 来的，页面只显示，不自己造数）----
+const CMP={};(DATA.completeness||[]).forEach(c=>CMP[c.artist+'|'+c.platform]=c);
+const HR=DATA.hitRule||{x:5,top:3,floor:2,windowDays:30};
+function hitTip(v){return '爆款：观看是该账号近'+HR.windowDays+'天发布的中位数的 '+v.hitX+' 倍'+(v.hit==='top3'?'（账号观看前 '+HR.top+' 名）':'（≥ '+HR.x+' 倍）')+'。爆款不管发布多久，每天都要记后台最新数据。'}
+function hitChip(v){if(!v.hit)return '';const l=lagDays(v.snap);return `<span class="chipd hit" data-tip="${esc(hitTip(v))}">爆款 ${v.hitX}×</span><span class="chipd ${l>1?'stale':''}" data-tip="${l>1?'这条爆款的数据停在这一天，比最新晚 '+l+' 天，需要补录最新的后台数据':'爆款的数据已是最新'}"><i></i>数据更新至 ${mdS(v.snap)}</span>`}
+function cmpChip(x){const c=CMP[x.a+'|'+x.p];if(!c)return '';const unk=c.total==null,ok=!unk&&c.recorded>=c.total;
+ const tip='数据完整度：'+(unk?'已记录 '+c.recorded+' 条，后台总数待核':'后台共 '+c.total+' 条，已记录 '+c.recorded+' 条'+(ok?'，已记全':'，缺 '+(c.total-c.recorded)+' 条（缺的就是缺，页面不补、不估）'))+(c.note?'。'+c.note:'');
+ return `<span class="chipd cmp ${ok?'':(unk?'unk':'stale')}" data-tip="${esc(tip)}">${unk?'已记 '+c.recorded+' 条 · 总数待核':c.recorded+'/'+c.total+' 条'}</span>`}
+function cmpStrip(){const items=selPairs().filter(x=>CMP[x.a+'|'+x.p]&&(CMP[x.a+'|'+x.p].recorded>0||CMP[x.a+'|'+x.p].total!=null));if(!items.length)return '';
+ return `<div class="cmpstrip"><span>数据完整度</span>${items.map(x=>`<span class="grp" style="gap:6px">${avatar(x.a)}${plat(x.p)}${cmpChip(x)}</span>`).join('')}</div>`}
 // ---------- 环比 / period model ----------
 // 本期 = 以 DEND 结尾的最近 N 天；上期 = 紧挨着的前 N 天。全部/自定义时总览数字按近7天算。
 function perN(){return S.range==='30'?30:7}
@@ -719,8 +740,8 @@ function pairMom(x,m,N){const e=perEntry(x.a,x.p,N);if(!e)return null;
 function coverURL(v){if(!v||!v.cover)return null;if(DATA.coverBase)return DATA.coverBase+v.cover+'.webp';return COVERS[v.cover]||null}
 function shortT(t){let s=String(t||'').replace(/^[\s\u2600-\u27BF\uFE0F\u{1F300}-\u{1FAFF}]+/u,'').replace(/[\u{1F300}-\u{1FAFF}\uFE0F]/gu,'');const m=s.search(/[，,。！!？?｜|:：、—\-\s…]/);if(m>=4)s=s.slice(0,m);return s.length>12?s.slice(0,11)+'…':s}
 function th(v,w,o){o=o||{};const u=coverURL(v);const c=COL[v.artist];
- if(u)return `<span class="th ${o.cls||''}" style="--w:${w}px;--c:${c}"><img src="${u}" alt="" loading="lazy">${o.logo===false?'':`<span class="pb">${platPlain(v.platform)}</span>`}</span>`;
- return `<span class="th nocov ${o.cls||''}" style="--w:${w}px;--c:${c}"><span class="st">${esc(shortT(v.title))}</span>${o.logo===false?'':`<span class="pb">${platPlain(v.platform)}</span>`}</span>`}
+ if(u)return `<span class="th ${o.cls||''} ${v.hit?'hit':''}" style="--w:${w}px;--c:${c}"><img src="${u}" alt="" loading="lazy">${o.logo===false?'':`<span class="pb">${platPlain(v.platform)}</span>`}</span>`;
+ return `<span class="th nocov ${o.cls||''} ${v.hit?'hit':''}" style="--w:${w}px;--c:${c}"><span class="st">${esc(shortT(v.title))}</span>${o.logo===false?'':`<span class="pb">${platPlain(v.platform)}</span>`}</span>`}
 function vlabel(v){return v.title+'  ·  '+AN[v.artist].short+' '+v.platform+' '+v.date}
 const byId={};DATA.videos.forEach(v=>byId[v.id]=v);
 function avatar(a,cls){return `<span class="av ${cls||''}" style="--c:${COL[a]}" aria-hidden="true">${esc(AN[a].short.slice(0,1))}</span>`}
@@ -808,7 +829,7 @@ function setHH(){const h=$('.top').offsetHeight;document.documentElement.style.s
 // ---------- shared blocks ----------
 function sec(title,inner,o){o=o||{};return `<section class="sec"><div class="sh"><h2>${title}</h2>${o.rg?`<span class="rg">${o.rg}</span>`:''}${o.btn||''}</div>${inner}</section>`}
 function vcard(v,o){o=o||{};const val=o.metric?mv(v,o.metric):v.views;const m=o.metric||'views';
- return `<button class="vc" data-act="open" data-id="${v.id}" data-vtip="${v.id}" style="--c:${COL[v.artist]}"><span class="th ${coverURL(v)?'':'nocov'}" style="--w:100px;--c:${COL[v.artist]}">${coverURL(v)?`<img src="${coverURL(v)}" alt="" loading="lazy">`:`<span class="st">${esc(shortT(v.title))}</span>`}${o.rank?`<span class="rk num">${o.rank}</span>`:''}<span class="tpb">${platPlain(v.platform)}</span><span class="ov num">${ic(MICO[m])}${fmt(val,m)}${v.approx&&m==='views'?'≈':''}</span></span><span class="meta"><i class="dt"></i><span class="tt">${esc(v.title)}</span></span></button>`}
+ return `<button class="vc" data-act="open" data-id="${v.id}" data-vtip="${v.id}" style="--c:${COL[v.artist]}"><span class="th ${coverURL(v)?'':'nocov'} ${v.hit?'hit':''}" style="--w:100px;--c:${COL[v.artist]}">${coverURL(v)?`<img src="${coverURL(v)}" alt="" loading="lazy">`:`<span class="st">${esc(shortT(v.title))}</span>`}${o.rank?`<span class="rk num">${o.rank}</span>`:''}<span class="tpb">${platPlain(v.platform)}</span><span class="ov num">${ic(MICO[m])}${fmt(val,m)}${v.approx&&m==='views'?'≈':''}</span></span><span class="meta"><i class="dt"></i><span class="tt">${esc(v.title)}</span></span></button>`}
 function fansVals(){
  const sp=selPairs();let fans=0,ap=false,n=0,old=0;const rows=[];
  sp.forEach(x=>{const s=folSeries(x.a,x.p);if(s.length){const l=s[s.length-1];fans+=l.value;ap=ap||l.approx;n++;rows.push(nm(x)+' '+full(l.value)+(l.approx?'≈':'')+'（'+mdS(l.date)+'）')}});
@@ -836,7 +857,7 @@ function artistCards(){
    const s=folPts(x.a,x.p,false),l=s[s.length-1];const w=wkSeries(x.a,x.p),wl=w[w.length-1];
    const ad=asofPair(x.a,x.p);
    h+=`<div class="prow">${plat(x.p)}<div class="fans num">${l?full(l.v)+(l.a?'<small class="dim">≈</small>':''):'—'}</div><div class="spk gcell">${s.length?trend(s,COL[a.id]):''}</div>${asofChip(ad)}
-   ${(()=>{const N=perN(),e=perEntry(x.a,x.p,N);if(!e)return '';const mm=k=>pairMom(x,k,N);return `<div class="sub">${e.views!=null?`<span data-tip="观看 · 近${N}天（${esc(rng(e.from,e.to))}）账号合计，含老视频带来的量">${ic('eye')}<b class="num">${fmt(e.views)}${e.approx?'≈':''}</b></span>${pillMom(mm('views'),'观看 ')}`:''}${e.follows!=null?`<span data-tip="涨粉 · 近${N}天（${esc(rng(e.from,e.to))}）">${ic('userplus')}<b class="num">${fmt(e.follows)}</b></span>`:''}</div>`})()}</div>`});
+   ${(()=>{const N=perN(),e=perEntry(x.a,x.p,N);if(!e)return cmpChip(x)?`<div class="sub">${cmpChip(x)}</div>`:'';const mm=k=>pairMom(x,k,N);return `<div class="sub">${e.views!=null?`<span data-tip="观看 · 近${N}天（${esc(rng(e.from,e.to))}）账号合计，含老视频带来的量">${ic('eye')}<b class="num">${fmt(e.views)}${e.approx?'≈':''}</b></span>${pillMom(mm('views'),'观看 ')}`:''}${e.follows!=null?`<span data-tip="涨粉 · 近${N}天（${esc(rng(e.from,e.to))}）">${ic('userplus')}<b class="num">${fmt(e.follows)}</b></span>`:''}${cmpChip(x)}</div>`})()}</div>`});
   return h+'</div>'}).join('')+`</div>`}
 function wkBars(){
  const N=perN(),rows=[];selPairs().forEach(x=>{const e=perEntry(x.a,x.p,N);if(e&&e.views!=null)rows.push({x,w:e})});
@@ -881,7 +902,7 @@ function artistsView(){
    h+=`<div class="pblk"><div class="l"><div class="grp">${plat(x.p)}${asofChip(asofPair(x.a,x.p))}</div>
      <div><div class="fans num" style="font-size:44px;line-height:1">${l?full(l.v)+(l.a?'<small class="dim">≈</small>':''):'—'}</div><div style="margin-top:8px;display:flex;gap:8px;align-items:center;min-height:20px">${pv?dltAbs(l.v-pv.v)+`<span class="dim">${Math.round(dn(l.d)-dn(pv.d))}天</span>`:''}</div></div>
      ${s.length>=3?`<div style="padding-bottom:22px">${spark(s,COL[a.id],{big:true})}</div>`:s.length?`<div>${growth(s,COL[a.id])}</div>`:''}
-     ${(()=>{const N=perN(),e=perEntry(x.a,x.p,N);if(!e)return '';const mm=k=>pairMom(x,k,N);const it=(k,ic_,lab,f)=>e[k]!=null?`<div><span class="dim" data-tip="${esc(lab+' · 近'+N+'天 '+rng(e.from,e.to))}">${ic(ic_)}</span><b class="num">${fmt(e[k])}${k==='views'&&e.approx?'≈':''}</b>${pillMom(mm(k),lab+' ')}</div>`:'';return `<div class="pk">${it('views','eye','观看')}${it('follows','userplus','涨粉')}${it('likes','heart','点赞')}</div>`})()}</div>
+     ${(()=>{const N=perN(),e=perEntry(x.a,x.p,N);if(!e)return cmpChip(x)?`<div class="sub">${cmpChip(x)}</div>`:'';const mm=k=>pairMom(x,k,N);const it=(k,ic_,lab,f)=>e[k]!=null?`<div><span class="dim" data-tip="${esc(lab+' · 近'+N+'天 '+rng(e.from,e.to))}">${ic(ic_)}</span><b class="num">${fmt(e[k])}${k==='views'&&e.approx?'≈':''}</b>${pillMom(mm(k),lab+' ')}</div>`:'';return `<div class="pk">${it('views','eye','观看')}${it('follows','userplus','涨粉')}${it('likes','heart','点赞')}</div>`})()}</div>
     <div class="r">${top.length?`<div class="strip">${top.map((v,i)=>vcard(v,{rank:i+1})).join('')}</div><button class="btn sm" data-act="drill" data-a="${x.a}" data-p="${x.p}">全部 ${vl.length} 条 ${ic('right')}</button>`:`<div class="empty" style="padding:28px">${vl.length?'没有观看数字':'这个平台只有账号合计，没有逐条视频'}</div>`}</div></div>`});
   h+='</section>'});
  return (h||`<div class="empty">当前筛选下没有达人</div>`)+internalHTML()}
@@ -899,7 +920,7 @@ function rankHTML(){
  const m=S.metric,vs=sortedBy(m,vids());CUR=vs.map(v=>v.id);
  if(!vs.length)return `<div class="empty">当前筛选下没有可排行的视频</div>`;
  const mx=mv(vs[0],m)||1,list=SHOWALL?vs:vs.slice(0,15);
- return `<div class="card rank">`+list.map((v,i)=>`<button class="rrow" data-act="open" data-id="${v.id}" data-vtip="${v.id}" style="--c:${COL[v.artist]}"><span class="n num">${i+1}</span>${th(v,56)}<span class="mid"><span class="btrack"><i style="width:${Math.max(2,mv(v,m)/mx*100).toFixed(1)}%"></i></span><span class="line"><span class="av" style="--c:${COL[v.artist]};width:14px;height:14px;font-size:0"></span><span class="tt">${esc(v.title)}</span><span class="faint">${mdS(v.date)}</span>${v.snap&&lagDays(v.snap)>3?`<span class="stalesnap" data-tip="${esc('这条的累计数是 '+mdS(v.snap)+' 抄的，比最新数据旧 '+lagDays(v.snap)+' 天，之后涨的没算进来')}">记录 ${mdS(v.snap)}</span>`:''}</span></span><span class="vv num">${fmt(mv(v,m))}${v.approx&&m==='views'?'≈':''}</span></button>`).join('')+`</div>`+(vs.length>15?`<div style="text-align:center;margin-top:16px"><button class="btn" data-act="more">${SHOWALL?'收起':`显示全部 ${vs.length} 条`}</button></div>`:'')}
+ return `<div class="card rank">`+list.map((v,i)=>`<button class="rrow" data-act="open" data-id="${v.id}" data-vtip="${v.id}" style="--c:${COL[v.artist]}"><span class="n num">${i+1}</span>${th(v,56)}<span class="mid"><span class="btrack"><i style="width:${Math.max(2,mv(v,m)/mx*100).toFixed(1)}%"></i></span><span class="line"><span class="av" style="--c:${COL[v.artist]};width:14px;height:14px;font-size:0"></span><span class="tt">${esc(v.title)}</span><span class="faint">${mdS(v.date)}</span>${hitChip(v)}${v.snap&&!v.hit&&lagDays(v.snap)>3?`<span class="stalesnap" data-tip="${esc('这条的累计数是 '+mdS(v.snap)+' 抄的，比最新数据旧 '+lagDays(v.snap)+' 天，之后涨的没算进来')}">记录 ${mdS(v.snap)}</span>`:''}</span></span><span class="vv num">${fmt(mv(v,m))}${v.approx&&m==='views'?'≈':''}</span></button>`).join('')+`</div>`+(vs.length>15?`<div style="text-align:center;margin-top:16px"><button class="btn" data-act="more">${SHOWALL?'收起':`显示全部 ${vs.length} 条`}</button></div>`:'')}
 function gridHTML(){const m=S.metric,vs=sortedBy(m,vids());CUR=vs.map(v=>v.id);if(!vs.length)return `<div class="empty">当前筛选下没有视频</div>`;return `<div class="vgrid">`+vs.map(v=>vcard(v,{metric:m})).join('')+`</div>`}
 const TCOL=[['views','eye'],['er','percent'],['likes','heart'],['saves','bookmark'],['comments','comment'],['shares','share'],['follows','userplus']];
 function tableHTML(){
@@ -908,7 +929,7 @@ function tableHTML(){
  CUR=vs.map(v=>v.id);if(!vs.length)return `<div class="empty">当前筛选下没有视频</div>`;
  const H=(key,icn,lab)=>`<th class="${k===key?'on':''}" data-act="sort" data-id="${key}" data-tip="${lab}">${ic(icn)}<span class="ar">${k===key?(d>0?'↑':'↓'):''}</span></th>`;
  return `<div class="twrap"><table><thead><tr><th class="l" style="cursor:default"></th><th class="l" style="cursor:default"></th><th class="l" style="cursor:default"></th>${H('date','cal','发布日')}${TCOL.map(c=>H(c[0],c[1],MLAB[c[0]])).join('')}${H('snap','clock','记录日')}<th style="cursor:default"></th></tr></thead><tbody>`+
- vs.map(v=>`<tr data-act="open" data-id="${v.id}" tabindex="0"><td class="cv">${th(v,40,{logo:false})}</td><td class="l ti" title="${esc(v.title)}">${esc(v.title)}</td><td class="l"><span class="grp" style="gap:8px"><span class="av" style="--c:${COL[v.artist]};width:10px;height:10px;font-size:0" data-tip="${esc(AN[v.artist].short)}"></span>${plat(v.platform)}</span></td><td class="dim">${mdS(v.date)}</td>${TCOL.map(c=>{const x=mv(v,c[0]);return `<td class="num">${x==null?'<span class="faint">·</span>':fmt(x,c[0])+(v.approx&&c[0]==='views'?'≈':'')}</td>`}).join('')}<td class="dim">${mdS(v.snap)}</td><td><span class="lk">${v.post?`<a href="${esc(v.post)}" target="_blank" rel="noopener" data-act="x" data-tip="打开帖子">${ic('ext')}</a>`:''}${v.igSrc?`<a href="${esc(v.igSrc)}" target="_blank" rel="noopener" data-act="x" data-tip="原 IG 帖">${ic('ig')}</a>`:''}</span></td></tr>`).join('')+`</tbody></table></div>`}
+ vs.map(v=>`<tr data-act="open" data-id="${v.id}" tabindex="0"><td class="cv">${th(v,40,{logo:false})}</td><td class="l ti" title="${esc(v.title)}">${v.hit?`<span class="hitm" data-tip="${esc(hitTip(v)+' 数据更新至 '+mdS(v.snap))}">爆</span>`:''}${esc(v.title)}</td><td class="l"><span class="grp" style="gap:8px"><span class="av" style="--c:${COL[v.artist]};width:10px;height:10px;font-size:0" data-tip="${esc(AN[v.artist].short)}"></span>${plat(v.platform)}</span></td><td class="dim">${mdS(v.date)}</td>${TCOL.map(c=>{const x=mv(v,c[0]);return `<td class="num">${x==null?'<span class="faint">·</span>':fmt(x,c[0])+(v.approx&&c[0]==='views'?'≈':'')}</td>`}).join('')}<td class="dim">${mdS(v.snap)}</td><td><span class="lk">${v.post?`<a href="${esc(v.post)}" target="_blank" rel="noopener" data-act="x" data-tip="打开帖子">${ic('ext')}</a>`:''}${v.igSrc?`<a href="${esc(v.igSrc)}" target="_blank" rel="noopener" data-act="x" data-tip="原 IG 帖">${ic('ig')}</a>`:''}</span></td></tr>`).join('')+`</tbody></table></div>`}
 function calHTML(){
  const vs=vids();CUR=vs.slice().sort((a,b)=>a.date<b.date?-1:1).map(v=>v.id);if(!vs.length)return `<div class="empty">当前筛选下没有视频</div>`;
  const ds=vs.map(v=>dn(v.date));let a=Math.min(...ds),b=Math.max(...ds);
@@ -922,7 +943,7 @@ function videosView(){
  const seg=VT.map(t=>`<button data-act="vtab" data-id="${t[0]}" aria-selected="${S.vtab===t[0]}">${ic(t[2])}<span class="tx2">${t[1]}</span></button>`).join('');
  const msel=(S.vtab==='rank'||S.vtab==='grid')?`<div class="seg" role="group" aria-label="指标">${['views','er','likes','saves','follows'].map(m=>`<button data-act="metric" data-id="${m}" aria-pressed="${S.metric===m}" data-tip="${MLAB[m]}" aria-label="${MLAB[m]}">${ic(MICO[m])}</button>`).join('')}</div>`:'';
  const body=S.vtab==='rank'?rankHTML():S.vtab==='list'?tableHTML():S.vtab==='grid'?gridHTML():calHTML();
- return `<div class="sh" style="margin-bottom:20px"><div class="seg" role="tablist">${seg}</div>${msel}<span class="rg" style="margin-left:auto">${rangeText()} ${infoBtn('views')}</span></div>${body}${internalHTML()}`}
+ return `${cmpStrip()}<div class="sh" style="margin-bottom:20px"><div class="seg" role="tablist">${seg}</div>${msel}<span class="rg" style="margin-left:auto">${rangeText()} ${infoBtn('views')}</span></div>${body}${internalHTML()}`}
 // ---------- analysis ----------
 function hintsHTML(){
  const vs=vids(),items=[],wd=['日','一','二','三','四','五','六'];const b={};
@@ -1011,7 +1032,7 @@ function openVideo(id){
  if(v.igSrc)links+=`<a class="btn" href="${esc(v.igSrc)}" target="_blank" rel="noopener">${ic('ig')}原帖</a>`;
  const int=[];if(v.notion)int.push(['后台记录',v.notion]);if(v.contentNotion)int.push(['内容库',v.contentNotion]);if(v.coverPage)int.push(['封面页',v.coverPage]);
  $('#drawer').innerHTML=`<div class="dh"><button class="ibtn" data-act="prev" aria-label="上一条" ${i<=0?'disabled style="opacity:.3"':''}>${ic('left')}</button><button class="ibtn" data-act="next" aria-label="下一条" ${i>=CUR.length-1?'disabled style="opacity:.3"':''}>${ic('right')}</button><span class="sp num">${i+1} / ${CUR.length}</span><button class="ibtn" data-act="closeD" aria-label="关闭">${ic('x')}</button></div>
- <div class="db"><div class="dtop">${th(v,170,{logo:false})}<div class="r"><div class="grp">${plat(v.platform)}<span class="chipd" data-tip="发布日">${ic('cal')}${mdS(v.date)}</span></div><div class="big num" style="margin-top:4px">${full(v.views)}${v.approx?'<small class="dim">≈</small>':''}</div><div class="dm" style="margin:0">${ic('eye')}<span>${MLAB.views}</span>${infoBtn('views')}</div></div></div>
+ <div class="db"><div class="dtop">${th(v,170,{logo:false})}<div class="r"><div class="grp">${plat(v.platform)}<span class="chipd" data-tip="发布日">${ic('cal')}${mdS(v.date)}</span>${hitChip(v)}</div><div class="big num" style="margin-top:4px">${full(v.views)}${v.approx?'<small class="dim">≈</small>':''}</div><div class="dm" style="margin:0">${ic('eye')}<span>${MLAB.views}</span>${infoBtn('views')}</div></div></div>
  <div class="dtt" title="${esc(v.title)}">${esc(v.title)}</div>
  <div class="dm">${avatar(v.artist)}<span>${esc(AN[v.artist].short)}</span><span class="faint">·</span><span data-tip="${esc(TIPS.snap)}">${ic('clock')} ${mdS(v.snap)}</span></div>
  <div class="mg">${rows.concat(Array((3-rows.length%3)%3).fill(null)).map(r=>r?`<div><span class="k">${ic(MICO[r[0]]||'percent')}<span>${MLAB[r[0]]||'完播率'}</span>${TIPS[r[0]]?infoBtn(r[0]):''}</span><b class="num">${full(r[1],r[0])}</b></div>`:'<div></div>').join('')}</div>
