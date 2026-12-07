@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-t="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="icon" href="data:,">
 <title>Kanister Kreators · 数据看板</title>
@@ -157,7 +157,7 @@ main{padding:32px 0 20px;min-height:70vh}
 .kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kc,var(--orange))}
 .delta{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
 .delta.up{color:var(--ok)}.delta.down{color:var(--bad)}
-.info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--faint);color:var(--faint);font-size:10px;font-weight:700;line-height:1;transition:all .15s}
+.info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--faint);color:var(--faint);font-size:11px;font-weight:700;line-height:1;transition:all .15s}
 .info:hover,.info:focus-visible{color:var(--pap);border-color:var(--pap)}
 /* artist card */
 .acard{padding:0;overflow:hidden}
@@ -200,7 +200,7 @@ main{padding:32px 0 20px;min-height:70vh}
 .th .pb{position:absolute;left:3px;bottom:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .th .pb .plogo{width:15px;height:15px}.th .pb .plogo.wide{width:15px}
 .th.nocov{background:linear-gradient(160deg,rgba(var(--fg),.1),rgba(var(--fg),.03));display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--w,48px)*.1) calc(var(--w,48px)*.1) calc(var(--w,48px)*.08);border-left:3px solid var(--c)}
-.th.nocov .st{font-size:calc(var(--w,48px)*.17);font-size:clamp(9px,calc(var(--w,48px)*.16),15px);line-height:1.25;font-weight:700;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:var(--pap)}
+.th.nocov .st{font-size:calc(var(--w,48px)*.17);font-size:clamp(10px,calc(var(--w,48px)*.16),15px);line-height:1.25;font-weight:700;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:var(--pap)}
 .th.nocov .plogo{width:calc(var(--w,48px)*.3);height:calc(var(--w,48px)*.3);min-width:14px;min-height:14px}
 .th.nocov .plogo.wide{width:calc(var(--w,48px)*.42)}
 .th.nocov .pb{position:static;background:none;width:auto;height:auto;backdrop-filter:none;justify-content:flex-start}
@@ -342,7 +342,7 @@ footer .wrap div:last-child{margin-left:auto}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* responsive */
 @media(max-width:1100px){.adv .two{grid-template-columns:1fr 1fr}.vgrid.b6{grid-template-columns:repeat(4,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.sbox input{width:170px}.hbar{gap:12px}.wm span{display:none}}
-@media(max-width:860px){.vgrid.b6{grid-template-columns:repeat(2,minmax(0,1fr))}.rrow{height:84px}
+@media(max-width:640px){.vgrid.b6{grid-template-columns:repeat(2,minmax(0,1fr))}.rrow{height:84px}
   :root{--gut:16px}
   .hbar{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:0;row-gap:0}
   .sep{display:none}.fr .count{display:none}.seg button .tx2{display:none}.seg button{padding:0 12px}
@@ -403,6 +403,86 @@ i.cv{flex:1 1 0;min-width:2px;height:100%;background:transparent;border:1px soli
 .covlg i.cv.d{background:var(--orange);border-color:var(--orange)}.covlg i.cv.f{background:var(--orange);opacity:.5;border-color:var(--orange)}.covlg i.cv.w{background:repeating-linear-gradient(135deg,var(--orange) 0 2px,transparent 2px 5px);opacity:.55}
 @media(max-width:1100px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.brow{grid-template-columns:104px 1fr 60px 52px}.covrow,.covax{grid-template-columns:96px 1fr 0}.covrow .cn{display:none}}
+
+/* ===== v5 responsive / chips ===== */
+.arow,.advdone{display:none}
+.adv section:nth-child(2){border-top:0;padding-top:0}
+.chip.ctl{padding:0 14px;color:var(--pap);border-style:dashed}
+.chip.nodata{opacity:.55;border-style:dashed;cursor:not-allowed}
+.chip.nodata:hover{border-color:var(--line);color:var(--dim)}
+.chip.nodata .av{filter:grayscale(1);opacity:.5}
+.grp.arts{min-width:0}
+.emptysel{display:flex;flex-direction:column;align-items:center;gap:14px;padding:72px 20px;border:1px dashed var(--line);border-radius:var(--r);text-align:center;color:var(--dim)}
+.emptysel h3{font-size:16px;color:var(--pap);font-weight:700}
+.emptysel .es-ico{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--faint)}
+/* safe area (刘海 / 横屏 / Home 指示条) */
+.top{padding-top:env(safe-area-inset-top)}
+.wrap{padding-left:max(var(--gut),env(safe-area-inset-left));padding-right:max(var(--gut),env(safe-area-inset-right))}
+footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+#drawer{padding-bottom:env(safe-area-inset-bottom)}
+/* 大屏：内容宽度跟着屏幕放大，而不是只占一半 */
+@media(min-width:1700px){.wrap{max-width:1560px}}
+@media(min-width:2200px){.wrap{max-width:1960px}body{font-size:17px}.vgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+/* 触屏：所有可点的东西 ≥44px，ⓘ 的点击区扩到 44px */
+@media(pointer:coarse){
+ .chip{height:44px}.pt{height:44px;min-width:44px}.pt.w{width:56px}
+ .seg button{height:44px;min-width:44px}.btn{height:44px}
+ .ibtn{width:44px;height:44px}
+ .sbox input{height:44px;font-size:16px}.sbox .ico{top:50%;transform:translateY(-50%)}.sbox kbd{display:none}
+ .sw{height:48px}
+ .info{position:relative}.info::after{content:'';position:absolute;inset:-14px}
+ td .lk a{width:44px;height:44px}
+ .tab{min-height:44px}
+ .asof{height:44px}
+ .btn.sm{height:44px}
+ input[type=date]{height:44px;font-size:16px}
+ .wm{min-height:44px;align-items:center}
+ footer a{display:inline-flex;align-items:center;min-height:44px}
+}
+/* 平板（iPad 竖屏 / 横屏）：不用手机布局 */
+@media(min-width:641px) and (max-width:1100px){
+ .asof span.l{display:none}.sbox input,.sbox input:focus{width:150px}
+ .tab{padding:0 12px}
+ .fin{flex-wrap:wrap;gap:10px 14px}.fin .sep{display:none}.fr{margin-left:auto}
+ .fin{padding:10px 0}
+}
+@media(max-height:520px),(max-width:900px){.fbar-wrap{position:static}}
+/* 手机 */
+@media(max-width:640px){
+ .hbar{padding-top:8px;gap:8px}
+ .wm{order:1}.hr{order:2;flex:1;min-width:0;margin-left:0;gap:8px;justify-content:flex-end}
+ .sbox{flex:1;min-width:0}.sbox input,.sbox input:focus{width:100%;padding-right:12px}
+ .asof{padding:0 10px;flex:none}.asof .y{display:none}
+ .tabs{margin:4px 0 0;height:44px}
+ .sres{top:calc(var(--hh,100px) + 4px)}
+ .fbar-wrap{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent}
+ .arow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:10px var(--gut) 8px;margin:0 calc(var(--gut) * -1);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .arow::-webkit-scrollbar{display:none}
+ .arow .chip{flex:none}
+ .grp.dsk{display:none}
+ .fin .grp{flex-wrap:wrap}
+ .adv{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;margin:0;max-height:82vh;max-height:82dvh;border-radius:14px 14px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));z-index:95}
+ .adv.on::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:-1;pointer-events:none}
+ .adv .two{grid-template-columns:1fr}
+ .drow{flex-wrap:wrap;gap:8px}.drow input[type=date]{flex:1 1 130px;min-width:0}.drow>span{display:none}
+ .advdone{display:flex;width:fit-content;margin:0 0 6px auto;justify-content:center}
+ .sbox kbd{display:none}
+ .cal>.hd:first-child{display:none}
+ .cal .hd{min-height:32px}
+ .rrow{height:auto;min-height:84px;padding:10px 8px;align-items:center}
+ .rrow .mid .line{align-items:flex-start}
+ .rrow .mid .line .tt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .rrow .line .stalesnap{display:none}
+ th,td{padding:8px 6px}td.cv{width:52px;padding:6px 4px 6px 8px}td.ti{max-width:96px}
+ table th:nth-child(n+6),table td:nth-child(n+6){display:none}
+ .twrap{max-height:none}
+ .kpi .v{font-size:28px}
+ .emptysel{padding:56px 16px}
+ .info{width:18px;height:18px}
+ .toast{max-width:90vw;text-align:center}
+}
+
 /* boot / 加载与错误状态 */
 #boot{position:fixed;inset:0;z-index:9999;background:var(--ink);color:var(--pap);display:flex;align-items:center;justify-content:center;transition:opacity .35s var(--ez)}
 #boot.gone{opacity:0;pointer-events:none}
@@ -560,6 +640,15 @@ function rangeBounds(){
 }
 function inRange(d){const [a,b]=rangeBounds();return (!a||d>=a)&&(!b||d<=b)}
 const okA=a=>!!S.artists[a], okP=p=>!!S.plats[p];
+// ---- 艺人选择：多选开关；没有数据的艺人置灰；全部取消后保持空状态（不自动回到全选）；选择同步到网址 ?artist=cat,jfd ----
+const HASD={};DATA.artists.forEach(a=>{HASD[a.id]=DATA.videos.some(v=>v.artist===a.id)||DATA.followers.some(r=>r.artist===a.id)||DATA.weekly.some(r=>r.artist===a.id)||DATA.daily.some(r=>r.artist===a.id)});
+const SELA=()=>DATA.artists.filter(a=>HASD[a.id]);
+const nSelA=()=>SELA().filter(a=>S.artists[a.id]).length;
+const allSelA=()=>nSelA()===SELA().length;
+const noPlat=()=>!Object.values(S.plats).some(Boolean);
+function normND(){const all=allSelA();DATA.artists.forEach(a=>{if(!HASD[a.id])S.artists[a.id]=all?1:0})}  // 没数据的艺人只在「全部选中」时跟着显示
+function urlSync(){try{const u=new URL(location.href),sel=SELA().filter(a=>S.artists[a.id]).map(a=>a.id);if(allSelA())u.searchParams.delete('artist');else u.searchParams.set('artist',sel.length?sel.join(','):'none');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+function urlInit(){try{const q=new URLSearchParams(location.search).get('artist');if(q===null){DATA.artists.forEach(a=>S.artists[a.id]=1);return}const ids=q==='none'?[]:q.split(',').filter(x=>AN[x]);SELA().forEach(a=>S.artists[a.id]=ids.includes(a.id)?1:0);normND()}catch(e){}}
 function vids(){return DATA.videos.filter(v=>okA(v.artist)&&okP(v.platform)&&inRange(v.date))}
 function folSeries(a,p){return DATA.followers.filter(f=>f.artist===a&&f.platform===p&&!(f.flag&&f.flag.indexOf('录入错误')>=0)).sort((x,y)=>x.date<y.date?-1:1)}
 function wkSeries(a,p){return DATA.weekly.filter(w=>w.artist===a&&w.platform===p).sort((x,y)=>x.date<y.date?-1:1)}
@@ -683,26 +772,31 @@ function asofChip(d){const l=lagDays(d);return `<span class="chipd ${l>2?'stale'
 // ---------- chrome ----------
 const TABS=[['overview','总览','grid'],['artists','达人','users'],['videos','视频','film'],['analysis','分析','rank']];
 function chromeTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-act="tab" data-id="${t[0]}" aria-selected="${S.tab===t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('')}
-function chromeAsof(){$('#asof').innerHTML=`<i></i><span class="l">数据更新至</span><b>${ASOF}</b>`;$('#foAsof').textContent=ASOF;$('#sIco').innerHTML=ic('search')}
+function chromeAsof(){$('#asof').innerHTML=`<i></i><span class="l">数据更新至</span><b><span class="y">${ASOF.slice(0,5)}</span>${ASOF.slice(5)}</b>`;$('#foAsof').textContent=ASOF;$('#sIco').innerHTML=ic('search')}
 const SWITCHES=[['总览',[['kpi','关键数字'],['cards','达人卡片'],['wkbars','账号观看对比'],['best','最佳视频'],['ins','重点']]],['分析',[['fol','粉丝趋势'],['wk','账号窗口快照'],['vbar','逐条视频'],['sc','观看 × 互动率'],['cov','记录覆盖'],['daily','账号每日数据'],['hints','优化提示']]]];
 function filterHTML(){
  const nv=vids().length;
- const chips=DATA.artists.map(a=>`<button class="chip" data-act="art" data-id="${a.id}" aria-pressed="${!!S.artists[a.id]}" style="--c:${COL[a.id]}" data-tip="${esc(a.name)}">${avatar(a.id)}<span>${esc(a.short)}</span></button>`).join('');
+ const chipsOf=()=>DATA.artists.map(a=>{const nd=!HASD[a.id];return `<button class="chip ${nd?'nodata':''}" data-act="art" data-id="${a.id}" aria-pressed="${nd?false:!!S.artists[a.id]}" ${nd?'aria-disabled="true"':''} style="--c:${COL[a.id]}" data-tip="${nd?esc(a.short+' · 暂无数据'):esc(a.name)}">${avatar(a.id)}<span>${esc(a.short)}</span></button>`}).join('');
+ const allOnA=allSelA();
+ const artCtl=`<button class="chip ctl" data-act="${allOnA?'artnone':'artall'}" data-tip="${allOnA?'清空选择':'全选艺人'}">${allOnA?'清空':'全选'}</button>`;
+ const chips=artCtl+chipsOf();
  const pts=PLATS.map(p=>`<button class="pt ${p==='小红书'?'w':''}" data-act="plat" data-id="${p}" aria-pressed="${!!S.plats[p]}" data-tip="${p}" aria-label="${p}">${platPlain(p)}</button>`).join('');
  const seg=['7','30','all'].map(k=>`<button data-act="range" data-id="${k}" aria-pressed="${S.range===k}">${RANGE_LABEL[k]}</button>`).join('');
  const sw=SWITCHES.map(g=>`<div><h4>${g[0]}</h4>`+g[1].map(c=>`<button class="sw" role="switch" data-act="chart" data-id="${c[0]}" aria-checked="${!!S.charts[c[0]]}"><span>${c[1]}</span><i></i></button>`).join('')+`</div>`).join('');
- const sumTxt=[RANGE_LABEL[S.range]].concat(DATA.artists.filter(a=>S.artists[a.id]).length<DATA.artists.length?[DATA.artists.filter(a=>S.artists[a.id]).map(a=>a.short).join('·')]:[]).join(' · ');
+ const selNames=SELA().filter(a=>S.artists[a.id]).map(a=>a.short);
+ const sumTxt=[RANGE_LABEL[S.range]].concat(nSelA()===0?['未选艺人']:(allSelA()?[]:[selNames.join('·')])).join(' · ');
  return `<div class="fbar ${FOPEN?'open':''}" id="fbar"><div class="wrap">
+  <div class="arow grp arts" role="group" aria-label="达人">${chips}</div>
   <button class="fsum" data-act="fToggle" aria-expanded="${FOPEN}">${ic('sliders')}<b>筛选</b><span>${esc(sumTxt)}</span><span class="count">${ic('film')} <b>${nv}</b></span></button>
   <div class="fin">
-   <div class="grp" role="group" aria-label="达人">${chips}</div><span class="sep"></span>
+   <div class="grp arts dsk" role="group" aria-label="达人">${chips}</div><span class="sep"></span>
    <div class="grp" role="group" aria-label="平台">${pts}</div><span class="sep"></span>
    <div class="seg" role="group" aria-label="日期">${seg}</div>
    <div class="fr"><span class="count" data-tip="当前筛选下的视频条数">${ic('film')} <b>${nv}</b></span>
     <button class="btn ghost rst ${isDefault()&&S.range==='all'?'':'on'}" data-act="reset">${ic('reset')}重置</button>
     <button class="btn" data-act="adv" aria-expanded="${ADV}">${ic('sliders')}更多</button></div>
   </div></div>
-  <div class="adv ${ADV?'on':''}" id="adv" role="dialog" aria-label="更多设置">
+  <div class="adv ${ADV?'on':''}" id="adv" role="dialog" aria-label="更多设置"><button class="btn advdone" data-act="adv">完成</button>
    <section><h4>日期</h4><div class="drow"><input type="date" id="dFrom" value="${S.from}" min="2026-10-01" max="${ASOF}" aria-label="开始日期"><span>–</span><input type="date" id="dTo" value="${S.to}" min="2026-10-01" max="${ASOF}" aria-label="结束日期"><button class="btn sm" data-act="custom">应用</button></div></section>
    <div class="two">${sw}</div>
    <section><h4>坐标</h4><button class="sw" role="switch" data-act="log" aria-checked="${!!S.log}"><span>逐条视频图用对数坐标（差距大时更清楚）</span><i></i></button></section>
@@ -937,7 +1031,8 @@ function showTipFor(el){
  else if(el.dataset.tip){html=esc(el.dataset.tip)}else return;
  TB().innerHTML=html;const r=el.getBoundingClientRect();placeTip(r.left,r.top,r.width,r.height)}
 function hideTip(){const t=TB();if(t)t.classList.remove('on')}
-document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip],[data-vtip]');if(el)showTipFor(el)});
+const TOUCH=matchMedia('(hover:none)').matches;let TIPEL=null,TIPT=0;
+document.addEventListener('mouseover',e=>{if(TOUCH)return;const el=e.target.closest&&e.target.closest('[data-tip],[data-vtip]');if(el)showTipFor(el)});
 document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('[data-tip],[data-vtip],.spark');if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget))){hideTip();if(el.classList.contains('spark'))sparkRest(el)}});
 document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip],[data-vtip]');if(el)showTipFor(el)});
 document.addEventListener('focusout',hideTip);
@@ -980,9 +1075,10 @@ function drawCharts(){
  dailyPairs().forEach((x,i)=>{const el=$('#c-d-'+i);if(!el)return;const A=dailyAxis(x);const mx=Math.max(...A.days.map(z=>z.r&&z.r.views||0),1);
   INST['d'+i]=new Chart(el,{type:'bar',data:{labels:A.days.map(z=>mdS(z.d)),datasets:[{label:'观看',data:A.days.map(z=>z.r?z.r.views:null),backgroundColor:COL[x.a]+'cc',hoverBackgroundColor:COL[x.a],borderRadius:2,grouped:false,order:1},{label:'无记录',data:A.days.map(z=>z.r?null:mx*0.06),backgroundColor:'rgba(138,133,128,.35)',hoverBackgroundColor:'rgba(138,133,128,.6)',borderRadius:0,grouped:false,order:2}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:500},plugins:{legend:{display:false},tooltip:{backgroundColor:cssv('--pap'),titleColor:cssv('--ink'),bodyColor:cssv('--ink'),displayColors:false,callbacks:{label:c=>c.datasetIndex===1?'这天没有记录（不是 0）':full(c.raw)+' 观看'}}},scales:{x:{grid:{display:false},ticks:{color:dim,maxTicksLimit:6}},y:{grid:{color:hair},ticks:{color:dim,callback:v=>fmt(v),maxTicksLimit:4}}}}})})}
 // ---------- render ----------
+function emptySel(){const noA=nSelA()===0;return `<div class="emptysel"><div class="es-ico">${ic(noA?'users':'film')}</div><h3>${noA?'未选择艺人，点上方头像选择':'未选择平台，点上方图标选择'}</h3><button class="btn" data-act="${noA?'artall':'platall'}">全选</button></div>`}
 function render(anim){
  applyTheme();chromeTabs();renderFilter();destroyCharts();
- const f={overview,artists:artistsView,videos:videosView,analysis:analysisView}[S.tab]||overview;
+ const f=(nSelA()===0||noPlat())?emptySel:({overview,artists:artistsView,videos:videosView,analysis:analysisView}[S.tab]||overview);
  $('#main').innerHTML=`<div class="${anim?'view':''}">${f()}</div>`;
  drawCharts();save();
  if(DID!=null&&$('#drawer').classList.contains('on'))openVideo(DID);
@@ -991,18 +1087,22 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function setTab(t,push){S.tab=t;if(push)history.replaceState(null,'','#'+t);render(true);window.scrollTo({top:0})}
 function allOn(o){Object.keys(o).forEach(k=>o[k]=1)}
 document.addEventListener('click',e=>{
+ if(TOUCH){const t=e.target.closest&&e.target.closest('[data-tip],[data-vtip]');if(t&&(!t.dataset.act||t.classList.contains('info'))){if(TIPEL===t&&TB().classList.contains('on')){hideTip();TIPEL=null}else{showTipFor(t);TIPEL=t;clearTimeout(TIPT);TIPT=setTimeout(()=>{hideTip();TIPEL=null},4500)}}else{hideTip();TIPEL=null}}
  const adv=$('#adv');if(ADV&&adv&&!e.target.closest('#adv')&&!e.target.closest('[data-act=adv]')){ADV=false;adv.classList.remove('on');const b=$('[data-act=adv]');if(b)b.setAttribute('aria-expanded','false')}
  if(!e.target.closest('.sbox'))$('#sres').classList.remove('on');
  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
  if(a==='x'){e.stopPropagation();return}
  if(a==='tab'){setTab(id,true)}
- else if(a==='art'){const all=Object.values(S.artists).every(Boolean);if(all){Object.keys(S.artists).forEach(k=>S.artists[k]=k===id?1:0)}else{S.artists[id]=S.artists[id]?0:1;if(!Object.values(S.artists).some(Boolean))allOn(S.artists)}SHOWALL=false;render()}
- else if(a==='plat'){const all=Object.values(S.plats).every(Boolean);if(all){Object.keys(S.plats).forEach(k=>S.plats[k]=k===id?1:0)}else{S.plats[id]=S.plats[id]?0:1;if(!Object.values(S.plats).some(Boolean))allOn(S.plats)}SHOWALL=false;render()}
+ else if(a==='art'){if(!HASD[id]){toast(AN[id].short+' 暂无数据');return}S.artists[id]=S.artists[id]?0:1;normND();SHOWALL=false;urlSync();render()}
+ else if(a==='artall'){DATA.artists.forEach(x=>S.artists[x.id]=1);SHOWALL=false;urlSync();render()}
+ else if(a==='artnone'){DATA.artists.forEach(x=>S.artists[x.id]=0);SHOWALL=false;urlSync();render()}
+ else if(a==='platall'){allOn(S.plats);SHOWALL=false;render()}
+ else if(a==='plat'){S.plats[id]=S.plats[id]?0:1;SHOWALL=false;render()}
  else if(a==='range'){S.range=id;S.from=S.to='';render()}
  else if(a==='custom'){S.from=$('#dFrom').value;S.to=$('#dTo').value;S.range=(S.from||S.to)?'custom':'all';render()}
  else if(a==='chart'){S.charts[id]=S.charts[id]?0:1;render()}
  else if(a==='log'){S.log=!S.log;render()}
- else if(a==='reset'){const keep={tab:S.tab,vtab:S.vtab,theme:S.theme};S=clone(DEF);Object.assign(S,keep);SHOWALL=false;ADV=false;render();toast('已恢复默认')}
+ else if(a==='reset'){const keep={tab:S.tab,vtab:S.vtab,theme:S.theme};S=clone(DEF);Object.assign(S,keep);SHOWALL=false;ADV=false;normND();urlSync();render();toast('已恢复默认')}
  else if(a==='adv'){ADV=!ADV;renderFilter();if(ADV)e.stopPropagation()}
  else if(a==='fToggle'){FOPEN=!FOPEN;renderFilter()}
  else if(a==='theme'){S.theme=(document.documentElement.getAttribute('data-t')==='dark')?'light':'dark';render()}
@@ -1029,8 +1129,9 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 $('#q').addEventListener('input',()=>{SI=0;drawSearch()});
 $('#q').addEventListener('focus',drawSearch);
 window.addEventListener('resize',()=>setHH());
+if(TOUCH)window.addEventListener('scroll',()=>{hideTip();TIPEL=null},{passive:true});
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==S.tab){S.tab=t;render(true)}});
-(function init(){const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t))S.tab=t;chromeAsof();render(true)})();
+(function init(){urlInit();const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t))S.tab=t;chromeAsof();render(true)})();
 window.__KD={S:()=>S,render,openVideo,DATA,ASOF,DEND,kpiPeriod,perN,fansVals,pairMom,covPair};
 })();
 }
